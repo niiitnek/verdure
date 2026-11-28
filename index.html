@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2f7d4f"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>Verdure – suivi de plantes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef6f1;--card:#fff;--ink:#12332b;--mut:#587268;--line:#d3e4da;--leaf:#2f7d4f;--leaf2:#dcefe3;--water:#237fa6;--water2:#d9edf5;--fert:#7a9a2e;--fert2:#eaf0d0;--warn:#c4572b;--pr:#6b8f71;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1f1a;--card:#14302a;--ink:#e3f2ea;--mut:#8fb0a2;--line:#24473d;--leaf:#5cc489;--leaf2:#1b4034;--water:#62b8dc;--water2:#17394a;--fert:#b6d65a;--fert2:#2f3c16;--warn:#ff9a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1f1a;--card:#14302a;--ink:#e3f2ea;--mut:#8fb0a2;--line:#24473d;--leaf:#5cc489;--leaf2:#1b4034;--water:#62b8dc;--water2:#17394a;--fert:#b6d65a;--fert2:#2f3c16;--warn:#ff9a6b;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;min-height:100vh}
+main{max-width:680px;margin:0 auto;padding:18px 16px}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0;letter-spacing:-.01em}
+h1{font-size:34px;line-height:1.1}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17px}
+.sub{color:var(--mut);margin:4px 0 0}
+.hero{background:linear-gradient(135deg,var(--leaf) 0%,var(--water) 130%);color:#fff;border-radius:26px 26px 26px 6px;padding:22px 20px;margin-bottom:6px}
+.hero h1,.hero p{color:#fff}.hero p{margin:6px 0 0;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;gap:12px;align-items:center}
+.card.col{display:block}
+.ph{width:56px;height:56px;border-radius:14px;background:var(--leaf2);flex:none;object-fit:cover;display:grid;place-items:center;font-size:26px}
+.grow{flex:1;min-width:0}.grow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:14px;color:var(--mut)}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;margin:2px 4px 0 0}
+.w{background:var(--water2);color:var(--water)}.f{background:var(--fert2);color:var(--fert)}.p,.r{background:var(--leaf2);color:var(--leaf)}.late{background:var(--warn);color:#fff}
+button,.btn{font:600 15px Figtree,sans-serif;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;background:var(--leaf);color:#fff}
+button.ghost{background:var(--leaf2);color:var(--leaf)}button.bw{background:var(--water)}button.bf{background:var(--fert)}button.danger{background:transparent;color:var(--warn)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+button.sm{padding:7px 11px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:12px 4px;font-size:14px}
+nav button[aria-current=true]{color:var(--leaf);box-shadow:inset 0 3px 0 var(--leaf)}
+dialog{border:0;border-radius:22px;padding:18px;width:min(94vw,560px);background:var(--bg);color:var(--ink);max-height:90vh}
+dialog::backdrop{background:rgba(5,25,20,.55)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px;border:2px dashed var(--line);border-radius:18px}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--water),var(--leaf))}
+.tl{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.tl img{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none}
+.log{font-size:14px;color:var(--mut);margin:3px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20}
+ul.l{padding-left:20px;margin:6px 0}
+@media (prefers-reduced-motion:no-preference){.hero{animation:in .5s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style></head><body>
+<main id="app"></main>
+<nav><button data-t="today">Aujourd’hui</button><button data-t="plants">Plantes</button><button data-t="scan" id="scanTab">Analyser</button></nav>
+<dialog id="dlg"></dialog><datalist id="dbl"></datalist>
+<script>
+const $=s=>document.querySelector(s),DAY=864e5,now=()=>Date.now();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={plants:[],season:true},tab='today',sample=null,scanImg=null,scanRes=null,scanFor='';
+try{const v=JSON.parse(localStorage.getItem('verdure')||'null');if(v)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem('verdure',JSON.stringify(S))}catch(e){toast('Stockage plein : supprime des photos.')}};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+const DB=`Monstera|monstera deliciosa,faux philodendron|7|30|24|12|Lumière vive indirecte|1|Au printemps, coupe juste sous un nœud (près d’une racine aérienne).
+Pothos|epipremnum aureum,scindapsus|7|30|24|12|Mi-ombre à lumière vive|1|Coupe 1 cm au-dessus d’un nœud pour ramifier ; bouture possible.
+Caoutchouc|ficus elastica,arbre a caoutchouc|10|30|24|12|Lumière vive indirecte|1|Au printemps, coupe au-dessus d’un nœud ; gants conseillés (latex irritant).
+Figuier lyre|ficus lyrata|7|30|24|12|Lumière vive indirecte|1|Au printemps, coupe au-dessus d’un nœud pour ramifier.
+Sansevieria|langue de belle mere,dracaena trifasciata|18|60|36|0|Faible à vive lumière|1|Coupe les feuilles abîmées à la base.
+Zamioculcas|zz plant,zamioculcas zamiifolia|18|60|36|0|Faible à vive lumière|1|
+Aloe vera|aloe,aloes|18|60|24|0|Pleine lumière|1|Coupe les feuilles abîmées à la base.
+Cactus|cacti,opuntia,echinopsis|21|90|24|0|Plein soleil|0|
+Succulente|echeveria,sedum,joubarbe|14|60|24|0|Plein soleil|0|
+Haworthia|haworthiopsis|18|60|24|0|Lumière vive indirecte|0|
+Arbre de jade|crassula ovata,crassula|14|60|24|12|Pleine lumière|1|Au printemps, coupe au-dessus d’une paire de feuilles.
+Orchidée|phalaenopsis,orchidee papillon|7|14|24|12|Lumière vive indirecte|0|Après floraison, coupe la hampe 1 cm au-dessus du 2e nœud (à la base si elle jaunit).
+Spathiphyllum|fleur de lune,spathiphylle|7|30|18|0|Mi-ombre|1|Coupe les fleurs fanées à la base de la tige.
+Chlorophytum|plante araignee|7|30|12|0|Lumière vive indirecte|0|Coupe les feuilles abîmées à la base.
+Calathea|maranta,goeppertia|5|30|18|0|Mi-ombre, ambiance humide|0|Coupe les feuilles abîmées à la base.
+Philodendron|philodendron scandens,philodendron hederaceum|7|30|24|12|Mi-ombre à lumière vive|1|Coupe au-dessus d’un nœud.
+Dracaena|dragonnier,dracaena marginata,dracaena fragrans|10|30|24|12|Lumière vive indirecte|1|Coupe le tronc à la hauteur voulue : de nouvelles pousses repartent sous la coupe.
+Yucca|yucca elephantipes|14|45|24|0|Pleine lumière|1|
+Pilea|pilea peperomioides,plante a monnaie chinoise|7|30|18|0|Lumière vive indirecte|0|Détache les rejets à la base pour les bouturer.
+Peperomia|peperomia obtusifolia|10|30|24|0|Mi-ombre|0|
+Fougère de Boston|nephrolepis,fougere|4|30|18|0|Mi-ombre, ambiance humide|0|Coupe les frondes brunes à la base.
+Hoya|hoya carnosa,fleur de porcelaine|12|30|24|0|Lumière vive indirecte|0|Ne coupe jamais les hampes florales : elles refleurissent.
+Basilic|ocimum basilicum|3|14|0|1|Plein soleil|0|Pince la tige juste au-dessus d’une paire de feuilles.
+Menthe|mentha|3|14|12|1|Soleil à mi-ombre|0|Coupe les tiges au-dessus d’un nœud avant la floraison.
+Persil|petroselinum|3|14|0|0|Soleil à mi-ombre|0|Coupe les tiges extérieures à la base.
+Ciboulette|allium schoenoprasum|3|21|12|0|Plein soleil|0|Coupe à 3 cm du sol.
+Romarin|rosmarinus|10|30|24|6|Plein soleil|0|Taille légère après floraison, jamais dans le vieux bois.
+Thym|thymus|10|30|24|6|Plein soleil|0|Taille légère après floraison.
+Lavande|lavandula|10|45|24|12|Plein soleil|0|Après floraison, coupe 2 cm sous les fleurs fanées, sans entrer dans le bois.
+Citronnier|citrus limon,agrume|5|21|24|12|Plein soleil|1|Fin d’hiver, coupe les branches croisées et les gourmands.
+Bonsaï|ficus microcarpa,ficus ginseng|4|14|24|3|Lumière vive|1|Coupe les pousses à 2 feuilles quand elles en ont 6.
+Aglaonema|aglaonema commutatum|10|30|24|0|Mi-ombre|1|
+Dieffenbachia|dieffenbachia seguine|7|30|24|12|Lumière vive indirecte|1|Coupe au-dessus d’un nœud ; gants conseillés (sève irritante).
+Anthurium|anthurium andraeanum|6|21|24|0|Lumière vive indirecte|1|Coupe les fleurs fanées à la base.
+Palmier Areca|areca,dypsis lutescens|6|30|24|0|Lumière vive indirecte|0|Coupe seulement les frondes entièrement brunes.
+Kentia|howea forsteriana|8|45|36|0|Mi-ombre|0|Coupe seulement les frondes entièrement brunes.
+Bégonia|begonia|6|21|18|3|Lumière vive indirecte|1|Pince le bout des tiges pour densifier.
+Tradescantia|misere,tradescantia zebrina|6|21|12|3|Lumière vive indirecte|1|Pince les tiges pour densifier.
+Violette africaine|saintpaulia|7|21|12|0|Lumière vive indirecte|0|Retire les feuilles et fleurs fanées.
+Alocasia|oreille d elephant,alocasia amazonica|7|30|24|0|Lumière vive indirecte|1|Coupe les feuilles jaunes à la base.
+Strelitzia|oiseau de paradis|7|30|24|0|Pleine lumière|1|Coupe les feuilles abîmées à la base.
+Schefflera|arbre ombrelle,heptapleurum|8|30|24|12|Lumière vive indirecte|1|Coupe au-dessus d’un nœud pour ramifier.
+Lierre|hedera helix|6|30|18|6|Mi-ombre|1|Coupe au-dessus d’un nœud.`.split('\n').map(l=>{const[n,a,w,f,r,p,lum,tox,tip]=l.split('|');return{n,a,w:+w,f:+f,r:+r,p:+p,lum,tox:+tox,tip:tip||''}});
+const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function findSp(q){q=nz(q);if(q.length<3)return null;let b=null;for(const x of DB){for(const k of [x.n,...x.a.split(',')].map(nz)){if(k===q)return x;if(!b&&k.length>=4&&(k.includes(q)||q.includes(k)))b=x}}return b}
+const infoOf=m=>({lum:m.lum,tox:m.tox,tip:m.tip,n:m.n});
+const dbPlant=q=>{const m=findSp(q);return m?{wEvery:m.w,fEvery:m.f,rEvery:m.r,pEvery:m.p,info:infoOf(m)}:{}};
+const winter=()=>S.season&&[10,11,0,1].includes(new Date().getMonth());
+const LBL={w:'Arroser',f:'Fertiliser',p:'Tailler',r:'Rempoter'},DONE={w:'Arrosée',f:'Fertilisée',p:'Taillée',r:'Rempotée'},ICO={w:'💧',f:'🌱',p:'✂️',r:'🪴'};
+function due(p,k){const l=p.last[k]||p.added;
+ if(k==='w')return l+p.wEvery*(winter()?1.5:1)*DAY;
+ if(k==='f')return(!p.fEvery||winter())?null:l+p.fEvery*DAY;
+ if(k==='r')return p.rEvery?l+p.rEvery*30*DAY:null;
+ if(k==='p')return p.pEvery?l+p.pEvery*30*DAY:null}
+const days=t=>Math.ceil((t-now())/DAY);
+const when=d=>d<0?`en retard de ${-d} j`:d===0?'aujourd’hui':d===1?'demain':`dans ${d} j`;
+function tasks(){const a=[];S.plants.forEach(p=>['w','f','p','r'].forEach(k=>{const t=due(p,k);if(t)a.push({p,k,d:days(t)})}));return a.sort((x,y)=>x.d-y.d)}
+const ph=p=>p.photo?`<img class="ph" alt="" src="${esc(p.photo)}">`:`<div class="ph">🌿</div>`;
+function act(id,k){const p=S.plants.find(x=>x.id===id);p.last[k]=now();p.log.unshift({t:now(),k});save();toast(DONE[k]+' ✓');render();if($('#dlg').open)detail(id)}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab));
+ $('#app').innerHTML=tab==='today'?vToday():tab==='plants'?vPlants():vScan();if(tab==='scan')bindScan()}
+function vToday(){const T=tasks(),now_=T.filter(t=>t.d<=1),soon=T.filter(t=>t.d>1&&t.d<=14);
+ const wk=S.plants.reduce((n,p)=>n+p.log.filter(l=>now()-l.t<7*DAY).length,0);
+ const row=t=>`<div class="card"><div class="ph">${ICO[t.k]}</div><div class="grow"><b>${LBL[t.k]} · ${esc(t.p.name)}</b><span class="meta">${esc(t.p.place||'')} ${t.d<0?'':'· '}${when(t.d)}</span></div>${t.d<=1?`<button class="sm ${t.k==='w'?'bw':t.k==='f'?'bf':''}" data-do="${t.p.id}|${t.k}">Fait</button>`:''}</div>`;
+ return `<div class="hero"><h1>Verdure</h1><p>${S.plants.length?`${S.plants.length} plante${S.plants.length>1?'s':''} · ${wk} soin${wk>1?'s':''} cette semaine`:'Ton jardin d’intérieur, sans prise de tête.'}</p></div>
+ ${winter()?'<p class="meta">❄️ Mode hiver : arrosages espacés, engrais en pause.</p>':''}
+ <h2>À faire</h2>${now_.length?now_.map(row).join(''):`<div class="empty">${S.plants.length?'Tout est à jour 🌿':'Ajoute ta première plante dans l’onglet Plantes.'}</div>`}
+ ${soon.length?`<h2>Les 14 prochains jours</h2>${soon.map(row).join('')}`:''}`}
+function vPlants(){return `<h1>Mes plantes</h1><div class="row"><button id="add">+ Ajouter une plante</button></div>
+ ${S.plants.length?S.plants.map(p=>{const w=days(due(p,'w'));return `<div class="card" data-open="${p.id}" tabindex="0" role="button" style="cursor:pointer">${ph(p)}<div class="grow"><b>${esc(p.name)}</b><span class="meta">${esc(p.species||'')} ${p.place?'· '+esc(p.place):''}</span><div><span class="pill ${w<0?'late':'w'}">💧 ${when(w)}</span></div></div></div>`}).join(''):'<div class="empty" style="margin-top:14px">Aucune plante pour l’instant.</div>'}
+ <h2>Réglages</h2><div class="card col"><label style="display:flex;gap:10px;align-items:center;margin:0"><input type="checkbox" id="sea" style="width:auto" ${S.season?'checked':''}> Ajuster selon la saison (hémisphère nord)</label>
+ <div class="row"><button class="ghost sm" id="exp">Exporter une sauvegarde</button><button class="ghost sm" id="imp">Importer</button></div><input type="file" id="impf" accept=".json" hidden></div>`}
+function vScan(){const opts=S.plants.map(p=>`<option value="${p.id}" ${scanFor===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+ return `<h1>Analyser une plante</h1><p class="sub">Prends une photo : espèce, santé, arrosage, engrais et taille.</p>
+ <label for="sf">Pour quelle plante ?</label><select id="sf"><option value="">Nouvelle plante</option>${opts}</select>
+ <label for="sp">Photo</label><input type="file" id="sp" accept="image/*" capture="environment">
+ ${scanImg?`<div class="card col"><img src="${scanImg.url}" alt="Photo à analyser" style="width:100%;border-radius:12px;max-height:300px;object-fit:cover"><div class="row"><button id="go">Analyser</button></div></div>`:''}
+ <div id="res">${scanRes?resHTML(scanRes):''}</div>`}
+const resHTML=r=>{const sc=Math.max(0,Math.min(100,+r.score||0));return `<div class="card col"><h3>${esc(r.espece||'Espèce inconnue')}</h3>
+ <p class="meta" style="margin:2px 0 8px">Santé : ${esc(r.sante||'?')} (${sc}/100)</p><div class="bar"><i style="width:${sc}%"></i></div>
+ <p>${esc(r.diagnostic||'')}</p>
+ ${(r.problemes||[]).length?`<b>Problèmes</b><ul class="l">${r.problemes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${(r.actions||[]).length?`<b>À faire</b><ul class="l">${r.actions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ <p><span class="pill w">💧 tous les ${esc(r.arrosage_jours||'?')} j</span><span class="pill f">🌱 tous les ${esc(r.engrais_jours||'?')} j</span><span class="pill p">🪴 tous les ${esc(r.rempotage_mois||'?')} mois</span></p>
+ ${r.taille?`<p><b>✂️ Taille :</b> ${r.taille.faut_il?'oui':'pas nécessaire'}. ${esc(r.taille.quand||'')} ${esc(r.taille.ou||'')}</p>`:''}
+ <p class="meta">☀️ ${esc(r.lumiere||'')} ${r.toxique_animaux?'· ⚠️ Toxique pour chats et chiens':''}</p>${r.astuce?`<p class="meta">Astuce : ${esc(r.astuce)}</p>`:''}
+ <div class="row"><button id="keep">${scanFor?'Appliquer à la fiche':'Créer la fiche'}</button></div></div>`};
+function shrink(file,max=520){return new Promise((ok,ko)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>ok({blob:b,url:c.toDataURL('image/jpeg',.7)}),'image/jpeg',.7)};i.onerror=ko;i.src=u})}
+function bindScan(){$('#sf').onchange=e=>scanFor=e.target.value;
+ $('#sp').onchange=async e=>{if(!e.target.files[0])return;scanImg=await shrink(e.target.files[0]);scanRes=null;render()};
+ const g=$('#go');if(g)g.onclick=async()=>{g.disabled=true;g.textContent='Analyse en cours…';
+  try{const out=await sample(`Tu es botaniste. Analyse cette photo de plante d’intérieur. Réponds UNIQUEMENT en JSON valide en français, sans markdown : {"espece":"","sante":"bonne|moyenne|mauvaise","score":0-100,"diagnostic":"2 phrases max","problemes":[],"actions":[],"arrosage_jours":nombre,"engrais_jours":nombre,"rempotage_mois":nombre,"taille":{"faut_il":true|false,"quand":"période","ou":"où couper précisément (nœud, feuille, tige)"},"lumiere":"","toxique_animaux":true|false,"astuce":""}`,{images:[scanImg.blob],modelTier:'default',cache:false});
+   const m=out.text.match(/\{[\s\S]*\}/);scanRes=JSON.parse(m[0]);render()}catch(err){g.disabled=false;g.textContent='Analyser';toast(err&&err.code==='not_granted'?'Autorisation refusée.':'Analyse impossible, réessaie.')}};
+ const k=$('#keep');if(k)k.onclick=()=>{const r=scanRes;let p=S.plants.find(x=>x.id===scanFor);
+  if(!p){p=newPlant({name:r.espece||'Ma plante',species:r.espece});S.plants.push(p)}
+  const m=findSp(r.espece);Object.assign(p,{wEvery:m?m.w:(+r.arrosage_jours||p.wEvery),fEvery:m?m.f:(+r.engrais_jours||p.fEvery),rEvery:m?m.r:(+r.rempotage_mois||p.rEvery),ai:r,info:m?infoOf(m):p.info,pEvery:m?m.p:((r.taille&&r.taille.faut_il)?(p.pEvery||6):p.pEvery)});
+  if(scanImg){p.photo=p.photo||scanImg.url;p.photos.unshift({t:now(),img:scanImg.url})}
+  save();scanImg=null;scanRes=null;scanFor='';tab='plants';render();toast('Fiche enregistrée ✓')}}
+const newPlant=o=>({id:'p'+now().toString(36)+Math.random().toString(36).slice(2,5),name:'',species:'',place:'',wEvery:7,fEvery:30,rEvery:18,pEvery:0,notes:'',added:now(),last:{},log:[],photos:[],photo:'',ai:null,...o});
+function form(){const d=$('#dlg');d.innerHTML=`<h2 style="margin-top:0">Nouvelle plante</h2>
+ <label for="n">Nom</label><input id="n" placeholder="Monstera du salon"><label for="s">Espèce (optionnel)</label><input id="s" list="dbl" autocomplete="off" placeholder="Monstera, basilic, cactus…"><p class="meta" id="sn" style="margin:4px 0 0"></p>
+ <label for="pl">Emplacement</label><input id="pl" placeholder="Salon, fenêtre sud">
+ <div class="two"><div><label for="we">Arroser tous les (jours)</label><input id="we" type="number" min="1" value="7"></div><div><label for="fe">Engrais tous les (jours)</label><input id="fe" type="number" min="0" value="30"></div></div>
+ <label for="ph">Photo</label><input id="ph" type="file" accept="image/*">
+ <div class="row"><button id="ok">Ajouter</button><button class="ghost" id="no">Annuler</button></div>`;d.showModal();
+ $('#no').onclick=()=>d.close();$('#s').oninput=e=>{const m=findSp(e.target.value);$('#sn').textContent=m?`Reconnue : ${m.n}. Rythmes réglés (arrosage ${m.w} j, engrais ${m.f||'jamais'}). Modifiables.`:'';if(m){$('#we').value=m.w;$('#fe').value=m.f}};$('#ok').onclick=async()=>{const nm=$('#n').value.trim();if(!nm){toast('Donne un nom à la plante.');return}
+  const p=newPlant({...dbPlant($('#s').value),name:nm,species:$('#s').value.trim(),place:$('#pl').value.trim(),wEvery:Math.max(1,+$('#we').value||7),fEvery:Math.max(0,+$('#fe').value||0)});
+  const f=$('#ph').files[0];if(f){const i=await shrink(f);p.photo=i.url;p.photos.push({t:now(),img:i.url})}
+  S.plants.push(p);save();d.close();render()}}
+function detail(id){const p=S.plants.find(x=>x.id===id),d=$('#dlg'),a=p.ai;
+ const pill=k=>{const t=due(p,k);return t?`<span class="pill ${days(t)<0?'late':k}">${ICO[k]} ${when(days(t))}</span>`:''};
+ d.innerHTML=`<div class="card">${ph(p)}<div class="grow"><h3>${esc(p.name)}</h3><span class="meta">${esc(p.species||'')} ${p.place?'· '+esc(p.place):''}</span></div><button class="ghost sm" id="cl">Fermer</button></div>
+ <div>${['w','f','p','r'].map(pill).join('')}${S.season&&winter()?'<span class="pill p">❄️ hiver</span>':''}</div>
+ <div class="row">${['w','f','p','r'].map(k=>`<button class="sm ${k==='w'?'bw':k==='f'?'bf':'ghost'}" data-act="${k}">${ICO[k]} ${DONE[k]}</button>`).join('')}</div>
+ ${a?`<h3 style="margin-top:16px">Dernière analyse</h3><p class="meta">${esc(a.diagnostic||'')}${a.taille&&a.taille.faut_il?`<br>✂️ ${esc(a.taille.quand||'')} ${esc(a.taille.ou||'')}`:''}${a.toxique_animaux?'<br>⚠️ Toxique pour les animaux':''}</p>`:''}
+ ${p.info?`<div class="card col"><b>Fiche : ${esc(p.info.n)}</b><p class="meta" style="margin:4px 0 0">☀️ ${esc(p.info.lum)}${p.info.tox?' · ⚠️ Toxique pour les animaux':''}${p.info.tip?'<br>✂️ '+esc(p.info.tip):''}</p></div>`:''}
+ <label for="es">Espèce</label><input id="es" list="dbl" autocomplete="off" value="${esc(p.species)}"><div class="row"><button class="ghost sm" id="ap">Appliquer les rythmes de l’espèce</button></div>
+ <div class="two"><div><label for="ew">Arrosage (j)</label><input id="ew" type="number" min="1" value="${p.wEvery}"></div><div><label for="ef">Engrais (j, 0 = jamais)</label><input id="ef" type="number" min="0" value="${p.fEvery}"></div>
+ <div><label for="ep">Taille (mois, 0 = jamais)</label><input id="ep" type="number" min="0" value="${p.pEvery||0}"></div><div><label for="er">Rempotage (mois)</label><input id="er" type="number" min="0" value="${p.rEvery||0}"></div></div>
+ <label for="nt">Notes</label><textarea id="nt" rows="3">${esc(p.notes)}</textarea>
+ <label for="jp">Ajouter une photo au journal</label><input id="jp" type="file" accept="image/*">
+ ${p.photos.length?`<div class="tl" style="margin-top:8px">${p.photos.map(x=>`<img src="${esc(x.img)}" alt="Photo du ${new Date(x.t).toLocaleDateString('fr-FR')}" title="${new Date(x.t).toLocaleDateString('fr-FR')}">`).join('')}</div>`:''}
+ <h3 style="margin-top:16px">Historique</h3>${p.log.slice(0,8).map(l=>`<div class="log">${ICO[l.k]} ${DONE[l.k]} le ${new Date(l.t).toLocaleDateString('fr-FR')}</div>`).join('')||'<p class="meta">Rien pour l’instant.</p>'}
+ <div class="row"><button id="sv">Enregistrer</button><button class="danger" id="del">Supprimer</button></div>`;
+ if(!d.open)d.showModal();
+ $('#cl').onclick=()=>d.close();
+ $('#ap').onclick=()=>{const m=findSp($('#es').value);if(!m)return toast('Espèce absente de la base.');Object.assign(p,{species:$('#es').value.trim(),...dbPlant($('#es').value)});save();render();detail(id);toast('Rythmes appliqués ✓')};
+ d.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(id,b.dataset.act));
+ $('#jp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const i=await shrink(f);p.photos.unshift({t:now(),img:i.url});p.photo=p.photo||i.url;save();detail(id)};
+ $('#sv').onclick=()=>{Object.assign(p,{species:$('#es').value.trim(),wEvery:Math.max(1,+$('#ew').value||7),fEvery:+$('#ef').value||0,pEvery:+$('#ep').value||0,rEvery:+$('#er').value||0,notes:$('#nt').value});save();d.close();render()};
+ $('#del').onclick=()=>{if(confirm('Supprimer '+p.name+' ?')){S.plants=S.plants.filter(x=>x.id!==id);save();d.close();render()}}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-do],[data-open],#add,#exp,#imp');if(!t)return;
+ if(t.dataset.t){tab=t.dataset.t;render()}else if(t.dataset.do){const[i,k]=t.dataset.do.split('|');act(i,k)}else if(t.dataset.open)detail(t.dataset.open);
+ else if(t.id==='add')form();else if(t.id==='imp')$('#impf').click();
+ else if(t.id==='exp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));l.download='verdure-sauvegarde.json';l.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.open)detail(e.target.dataset.open)});
+document.addEventListener('change',async e=>{if(e.target.id==='sea'){S.season=e.target.checked;save();render()}
+ if(e.target.id==='impf'&&e.target.files[0]){try{const v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v.plants))throw 0;S=v;save();render();toast('Sauvegarde importée ✓')}catch(x){toast('Fichier invalide.')}}});
+$('#dbl').innerHTML=DB.map(x=>`<option value="${esc(x.n)}">`).join('');
+render();
+(async()=>{try{const u=window.claude&&await claude.use('sample');if(u){const l=await u.limits();if(l&&l.images!==false)sample=u}}catch(e){}
+ if(!sample)$('#scanTab').style.display='none'})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
