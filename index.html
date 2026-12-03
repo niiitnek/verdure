@@ -50,10 +50,42 @@ ul.l{padding-left:20px;margin:6px 0}
 <script>
 const $=s=>document.querySelector(s),DAY=864e5,now=()=>Date.now();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S={plants:[],season:true},tab='today',sample=null,scanImg=null,scanRes=null,scanFor='';
+let S={plants:[],season:true,remind:{on:false,t:'09:00'}},tab='today',sample=null,scanImg=null,scanRes=null,scanFor='';
 try{const v=JSON.parse(localStorage.getItem('verdure')||'null');if(v)S=v}catch(e){}
+if(!S.remind)S.remind={on:false,t:'09:00'};
 const save=()=>{try{localStorage.setItem('verdure',JSON.stringify(S))}catch(e){toast('Stockage plein : supprime des photos.')}};
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+let AIKEY='';try{AIKEY=localStorage.getItem('verdure_key')||''}catch(e){}
+const AIURL='https://api.mistral.ai/v1/chat/completions',AIMODEL='ministral-14b-latest';
+async function callAI(prompt,img){
+ if(!AIKEY)throw Object.assign(new Error('nokey'),{code:'nokey'});
+ const b64=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(img)});
+ const r=await fetch(AIURL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AIKEY},body:JSON.stringify({model:AIMODEL,messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:'data:image/jpeg;base64,'+b64}]}]})});
+ if(!r.ok)throw Object.assign(new Error('api '+r.status),{code:r.status===401||r.status===403?'badkey':'api',status:r.status});
+ const j=await r.json();return{text:(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''}}
+const setKey=v=>{AIKEY=v;try{v?localStorage.setItem('verdure_key',v):localStorage.removeItem('verdure_key')}catch(e){}updateScanTab()};
+const LNP=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications||null;
+const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const updateScanTab=()=>{const s=$('#scanTab');if(s)s.style.display=(sample||AIKEY)?'':'none'};
+async function askNotifPerm(){const L=LNP();if(L){try{const r=await L.requestPermissions();return!!(r&&r.display==='granted')}catch(e){return false}}
+ if(!('Notification'in window))return false;try{return(await Notification.requestPermission())==='granted'}catch(e){return false}}
+async function schedNative(){const L=LNP();if(!L)return;try{const cur=await L.getPending(),list=(cur&&cur.notifications)||[];if(list.length)await L.cancel(list);
+ if(!S.remind.on)return;
+ const[H,M]=String(S.remind.t||'09:00').split(':').map(Number),day0=new Date();day0.setHours(0,0,0,0);
+ const byDay={};S.plants.forEach(p=>['w','f','p','r'].forEach(k=>{const t=due(p,k);if(!t)return;const d=new Date(t);d.setHours(0,0,0,0);const off=Math.round((d-day0)/DAY);if(off<0||off>13)return;(byDay[off]=byDay[off]||[]).push(p.name)}));
+ const nots=[];for(let off=0;off<=13;off++){const names=[...new Set(byDay[off]||[])];if(!names.length)continue;
+  const at=new Date(day0.getTime()+off*DAY);at.setHours(H||9,M||0,0,0);if(at.getTime()<=now())continue;
+  nots.push({id:parseInt(dk(at).replace(/-/g,''),10)%2000000000,title:'Verdure \ud83c\udf3f',body:names.length+(names.length>1?' soins \u00e0 faire : ':' soin \u00e0 faire : ')+names.slice(0,3).join(', ')+(names.length>3?'\u2026':''),schedule:{at,allowWhileIdle:true}})}
+ if(nots.length)await L.schedule({notifications:nots})}catch(e){}}
+async function webNotify(){if(LNP()||!S.remind.on||!('Notification'in window)||Notification.permission!=='granted')return;
+ const n=tasks().filter(t=>t.d<=0).length;if(!n)return;const k=dk(now());
+ try{if(localStorage.getItem('verdure_notif')===k)return;localStorage.setItem('verdure_notif',k);
+  const no=new Notification('Verdure \ud83c\udf3f',{body:n+(n>1?' soins \u00e0 faire aujourd\u2019hui !':' soin \u00e0 faire aujourd\u2019hui !'),icon:'icons/icon-192.png',tag:'verdure'});no.onclick=()=>{window.focus();no.close()}}catch(e){}}
+async function toggleRemind(on){S.remind.on=on;save();if(!on){schedNative();render();return}
+ const ok=await askNotifPerm();S.remind.on=ok;if(!ok)toast('Notification refus\u00e9e par le navigateur.');save();schedNative();render()}
+function remStatus(){if(LNP())return S.remind.on?'Rappels planifi\u00e9s sur l\u2019appareil (14 jours \u00e0 l\u2019avance).':'Rappels d\u00e9sactiv\u00e9s.';
+ if(!('Notification'in window))return 'Notifications non support\u00e9es sur cet appareil.';
+ const p=Notification.permission;return p==='granted'&&S.remind.on?'Rappels actifs : tu seras pr\u00e9venu(e) en ouvrant l\u2019app.':p==='denied'?'Notifications bloqu\u00e9es : autorise-les dans les r\u00e9glages du navigateur.':'Une autorisation sera demand\u00e9e \u00e0 l\u2019activation.'}
 const DB=`Monstera|monstera deliciosa,faux philodendron|7|30|24|12|Lumière vive indirecte|1|Au printemps, coupe juste sous un nœud (près d’une racine aérienne).
 Pothos|epipremnum aureum,scindapsus|7|30|24|12|Mi-ombre à lumière vive|1|Coupe 1 cm au-dessus d’un nœud pour ramifier ; bouture possible.
 Caoutchouc|ficus elastica,arbre a caoutchouc|10|30|24|12|Lumière vive indirecte|1|Au printemps, coupe au-dessus d’un nœud ; gants conseillés (latex irritant).
@@ -125,6 +157,10 @@ function vToday(){const T=tasks(),now_=T.filter(t=>t.d<=1),soon=T.filter(t=>t.d>
 function vPlants(){return `<h1>Mes plantes</h1><div class="row"><button id="add">+ Ajouter une plante</button></div>
  ${S.plants.length?S.plants.map(p=>{const w=days(due(p,'w'));return `<div class="card" data-open="${p.id}" tabindex="0" role="button" style="cursor:pointer">${ph(p)}<div class="grow"><b>${esc(p.name)}</b><span class="meta">${esc(p.species||'')} ${p.place?'· '+esc(p.place):''}</span><div><span class="pill ${w<0?'late':'w'}">💧 ${when(w)}</span></div></div></div>`}).join(''):'<div class="empty" style="margin-top:14px">Aucune plante pour l’instant.</div>'}
  <h2>Réglages</h2><div class="card col"><label style="display:flex;gap:10px;align-items:center;margin:0"><input type="checkbox" id="sea" style="width:auto" ${S.season?'checked':''}> Ajuster selon la saison (hémisphère nord)</label>
+ <label style="display:flex;gap:10px;align-items:center;margin:12px 0 0"><input type="checkbox" id="rem" style="width:auto" ${S.remind.on?'checked':''}> Rappels quotidiens</label>
+ ${S.remind.on?`<div class="two"><div><label for="rmt">Heure du rappel</label><input id="rmt" type="time" value="${esc(S.remind.t||'09:00')}"></div></div>`:''}
+ <p class="meta" style="margin:6px 0 0">${remStatus()}</p>
+ <label for="ak" style="margin-top:12px">Clé API Mistral (analyse photo)</label><input id="ak" type="password" autocomplete="off" placeholder="Coller la clé…" value="${esc(AIKEY)}"><p class="meta" style="margin:4px 0 0">Stockée uniquement sur l’appareil. Clé gratuite sur <a href="https://console.mistral.ai" target="_blank" rel="noopener">console.mistral.ai</a>.</p>
  <div class="row"><button class="ghost sm" id="exp">Exporter une sauvegarde</button><button class="ghost sm" id="imp">Importer</button></div><input type="file" id="impf" accept=".json" hidden></div>`}
 function vScan(){const opts=S.plants.map(p=>`<option value="${p.id}" ${scanFor===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
  return `<h1>Analyser une plante</h1><p class="sub">Prends une photo : espèce, santé, arrosage, engrais et taille.</p>
@@ -145,8 +181,10 @@ function shrink(file,max=520){return new Promise((ok,ko)=>{const i=new Image(),u
 function bindScan(){$('#sf').onchange=e=>scanFor=e.target.value;
  $('#sp').onchange=async e=>{if(!e.target.files[0])return;scanImg=await shrink(e.target.files[0]);scanRes=null;render()};
  const g=$('#go');if(g)g.onclick=async()=>{g.disabled=true;g.textContent='Analyse en cours…';
-  try{const out=await sample(`Tu es botaniste. Analyse cette photo de plante d’intérieur. Réponds UNIQUEMENT en JSON valide en français, sans markdown : {"espece":"","sante":"bonne|moyenne|mauvaise","score":0-100,"diagnostic":"2 phrases max","problemes":[],"actions":[],"arrosage_jours":nombre,"engrais_jours":nombre,"rempotage_mois":nombre,"taille":{"faut_il":true|false,"quand":"période","ou":"où couper précisément (nœud, feuille, tige)"},"lumiere":"","toxique_animaux":true|false,"astuce":""}`,{images:[scanImg.blob],modelTier:'default',cache:false});
-   const m=out.text.match(/\{[\s\S]*\}/);scanRes=JSON.parse(m[0]);render()}catch(err){g.disabled=false;g.textContent='Analyser';toast(err&&err.code==='not_granted'?'Autorisation refusée.':'Analyse impossible, réessaie.')}};
+  const PROMPT=`Tu es botaniste. Analyse cette photo de plante d’intérieur. Réponds UNIQUEMENT en JSON valide en français, sans markdown : {"espece":"","sante":"bonne|moyenne|mauvaise","score":0-100,"diagnostic":"2 phrases max","problemes":[],"actions":[],"arrosage_jours":nombre,"engrais_jours":nombre,"rempotage_mois":nombre,"taille":{"faut_il":true|false,"quand":"période","ou":"où couper précisément (nœud, feuille, tige)"},"lumiere":"","toxique_animaux":true|false,"astuce":""}`;
+   try{const out=AIKEY?await callAI(PROMPT,scanImg.blob):await sample(PROMPT,{images:[scanImg.blob],modelTier:'default',cache:false});
+   const m=out.text.match(/\{[\s\S]*\}/);scanRes=JSON.parse(m[0]);render()}catch(err){g.disabled=false;g.textContent='Analyser';const c=err&&err.code;
+   toast(c==='nokey'?'Ajoute ta clé API Mistral dans Réglages.':c==='badkey'?'Clé API invalide.':c==='not_granted'?'Autorisation refusée.':'Analyse impossible, réessaie.')}};
  const k=$('#keep');if(k)k.onclick=()=>{const r=scanRes;let p=S.plants.find(x=>x.id===scanFor);
   if(!p){p=newPlant({name:r.espece||'Ma plante',species:r.espece});S.plants.push(p)}
   const m=findSp(r.espece);Object.assign(p,{wEvery:m?m.w:(+r.arrosage_jours||p.wEvery),fEvery:m?m.f:(+r.engrais_jours||p.fEvery),rEvery:m?m.r:(+r.rempotage_mois||p.rEvery),ai:r,info:m?infoOf(m):p.info,pEvery:m?m.p:((r.taille&&r.taille.faut_il)?(p.pEvery||6):p.pEvery)});
@@ -191,10 +229,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-d
  else if(t.id==='exp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));l.download='verdure-sauvegarde.json';l.click()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.open)detail(e.target.dataset.open)});
 document.addEventListener('change',async e=>{if(e.target.id==='sea'){S.season=e.target.checked;save();render()}
- if(e.target.id==='impf'&&e.target.files[0]){try{const v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v.plants))throw 0;S=v;save();render();toast('Sauvegarde importée ✓')}catch(x){toast('Fichier invalide.')}}});
+ if(e.target.id==='rem')toggleRemind(e.target.checked);
+ if(e.target.id==='rmt'){S.remind.t=e.target.value||'09:00';save();schedNative()}
+ if(e.target.id==='ak')setKey(e.target.value.trim());
+ if(e.target.id==='impf'&&e.target.files[0]){try{const v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v.plants))throw 0;S=v;if(!S.remind)S.remind={on:false,t:'09:00'};save();render();schedNative();toast('Sauvegarde importée ✓')}catch(x){toast('Fichier invalide.')}}});
 $('#dbl').innerHTML=DB.map(x=>`<option value="${esc(x.n)}">`).join('');
 render();
 (async()=>{try{const u=window.claude&&await claude.use('sample');if(u){const l=await u.limits();if(l&&l.images!==false)sample=u}}catch(e){}
- if(!sample)$('#scanTab').style.display='none'})();
+ updateScanTab();webNotify();schedNative()})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)webNotify()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
