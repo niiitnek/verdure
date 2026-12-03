@@ -1,8 +1,9 @@
 # Verdure 🌿
-**Helps you for :** watering, fertiliser, pruning, repotting.
-Base of 42 species. 
-Data only stored on the device. 
+### Helps you for
+* Watering, Fertilizer, Pruning, Re-potting.
+* Base of 42 species.
+* Data only stored on the device. 
 
-## How to use it
-- **Download the apk**
+### How to install/use it
+- **Download the APK**
 - **Web :** Open in a chromium browser and install as an app.
